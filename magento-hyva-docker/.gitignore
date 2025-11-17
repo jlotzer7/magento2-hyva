@@ -1,0 +1,22 @@
+# Magento installation directory
+magento/
+
+# Composer auth credentials
+composer-auth.json
+
+# SSL certificates
+nginx/ssl/
+
+# Docker volumes
+*.log
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db

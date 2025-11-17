@@ -1,0 +1,120 @@
+╔═══════════════════════════════════════════════════════════════╗
+║         MAGENTO + HYVA DOCKER - QUICK REFERENCE CARD         ║
+╠═══════════════════════════════════════════════════════════════╣
+║                                                               ║
+║  🌐 ACCESS URLS (via Apache Proxy)                            ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━    ║
+║  Frontend:     http://localhost:18081                          ║
+║  Admin Panel:  http://localhost:18081/shop_admin               ║
+║  Email Test:   http://localhost:8025                          ║
+║                                                               ║
+║  🔐 DEFAULT CREDENTIALS                                       ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━    ║
+║  Admin User:   admin                                          ║
+║  Admin Pass:   Admin123!                                      ║
+║                                                               ║
+║  🔄 TRAFFIC FLOW                                              ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━    ║
+║  Browser → Apache → Nginx:18081 → PHP-FPM → Magento       ║
+║                                                               ║
+║  📊 PORT MAPPINGS                                             ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━    ║
+║  Apache Proxy: 8045  (Public access point)                    ║
+║  Nginx HTTP:   18081  → 80   (Docker)                         ║
+║  Nginx HTTPS:  8443  → 443   (Docker)                         ║
+║  MySQL:        33061 → 3306  (Docker)                         ║
+║  Redis:        63791 → 6379  (Docker)                         ║
+║  OpenSearch:   9201  → 9200  (Docker)                         ║
+║  MailHog:      8026  → 8025  (Docker)                         ║
+║                                                               ║
+║  🚀 INSTALLATION COMMANDS                                     ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━    ║
+║  0. Setup Apache Proxy (one-time):                           ║
+║     sudo a2enmod proxy proxy_http headers rewrite            ║
+║     sudo cp apache-proxy.conf /etc/apache2/sites-available/  ║
+║     sudo a2ensite apache-proxy.conf                          ║
+║     sudo systemctl restart apache2                           ║
+║     (See APACHE_PROXY_SETUP.md for details)                  ║
+║                                                              ║
+║  1. Configure credentials:                                   ║
+║     cp composer-auth.json.example composer-auth.json         ║
+║     nano composer-auth.json                                  ║
+║                                                              ║
+║  2. Start containers:                                        ║
+║     docker-compose up -d                                     ║
+║                                                              ║
+║  3. Wait 30 seconds, then install:                           ║
+║     ./install.sh                                             ║
+║                                                              ║
+║  🛠️  COMMON COMMANDS                                         ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   ║
+║  Interactive menu:                                           ║
+║     ./manage.sh                                              ║
+║                                                              ║
+║  Flush cache:                                                ║
+║     docker-compose exec php-fpm bash -c \                    ║
+║       "cd /var/www/html && bin/magento cache:flush"          ║
+║                                                              ║
+║  Reindex:                                                    ║
+║     docker-compose exec php-fpm bash -c \                    ║
+║       "cd /var/www/html && bin/magento indexer:reindex"      ║
+║                                                              ║
+║  View logs:                                                  ║
+║     docker-compose logs -f                                   ║
+║                                                              ║
+║  Enter PHP container:                                        ║
+║     docker-compose exec php-fpm bash                         ║
+║                                                              ║
+║  Disable 2FA (demo only):                                    ║
+║     docker-compose exec php-fpm bash -c \                    ║
+║       "cd /var/www/html && \                                 ║
+║        bin/magento module:disable Magento_TwoFactorAuth && \ ║
+║        bin/magento cache:flush"                              ║
+║                                                              ║
+║  🗄️  DATABASE CONNECTION                                     ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   ║
+║  From host machine:                                          ║
+║     mysql -h 127.0.0.1 -P 33061 -u magento -pmagento         ║
+║                                                              ║
+║  From containers:                                            ║
+║     mysql -h mysql -u magento -pmagento                      ║
+║                                                              ║
+║  Database:     magento                                       ║
+║  Username:     magento                                       ║
+║  Password:     magento                                       ║
+║                                                              ║
+║  🔧 CONTAINER MANAGEMENT                                     ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   ║
+║  Start:        docker-compose start                          ║
+║  Stop:         docker-compose stop                           ║
+║  Restart:      docker-compose restart                        ║
+║  Status:       docker-compose ps                             ║
+║  Remove:       docker-compose down                           ║
+║  Remove + data: docker-compose down -v                       ║
+║                                                              ║
+║  📚 DOCUMENTATION FILES                                      ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   ║
+║  START_HERE.md              Main entry point                 ║
+║  PORT_CONFLICTS.md          Port configuration guide         ║
+║  QUICKSTART.md              5-step setup guide               ║
+║  README.md                  Complete documentation           ║
+║  DEPLOYMENT_CHECKLIST.md    Production checklist             ║
+║                                                              ║
+║  🆘 TROUBLESHOOTING                                          ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   ║
+║  Check system:     ./preflight.sh                            ║
+║  View logs:        docker-compose logs -f                    ║
+║  Check containers: docker-compose ps                         ║
+║  Read docs:        PORT_CONFLICTS.md                         ║
+║                                                              ║
+║  ⚠️  IMPORTANT NOTES                                       ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   ║
+║  • Apache proxies port 8045 → Nginx 18081                     ║
+║  • Access via: http://localhost:8045                          ║
+║  • See APACHE_PROXY_SETUP.md for Apache configuration        ║
+║  • Change default passwords before production                ║
+║  • Installation takes 15-30 minutes                          ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+Print this card and keep it handy! 📋
